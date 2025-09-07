@@ -8,12 +8,18 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var nowPlaying = NowPlaying(title: "Song Title", artist: "Artist Name")
+
     var body: some View {
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+            Text("Now Playing: \(nowPlaying.title) by \(nowPlaying.artist)")
+            Button("Advertise Now Playing") {
+                MyPeripheralManager.shared.setNowPlaying(nowPlaying)
+                MyPeripheralManager.shared.start()
+            }
+            Button("Scan for Others") {
+                _ = MyCentralManager.shared // triggers scanning in init
+            }
         }
         .padding()
     }
