@@ -18,7 +18,7 @@ struct ContentView: View {
                 MyPeripheralManager.shared.start()
             }
             Button("Scan for Others") {
-                _ = MyCentralManager.shared // triggers scanning in init
+                _ = BluetoothViewController.shared // triggers scanning in init
             }
         }
         .padding()

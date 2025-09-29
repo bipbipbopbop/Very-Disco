@@ -5,10 +5,11 @@
 //  Created by Julien Hache on 07/08/2025.
 //
 
+import CoreBluetooth
 
-struct NowPlaying {
+struct NowPlaying: Codable {
     var title: String
-    var artist: String?
+    var artist: String
     var album: String?
     // var duration: TimeInterval?
     // var elapsedTime: TimeInterval?

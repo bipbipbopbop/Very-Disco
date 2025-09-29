@@ -7,9 +7,9 @@
 
 import UIKit
 import CoreBluetooth
-import BLEData
 
 class BluetoothViewController: UIViewController {
+    static let shared = BluetoothViewController()
     private var centralManager: CBCentralManager!
     private var peripherals: [CBPeripheral] = []
 
@@ -68,7 +68,7 @@ extension BluetoothViewController: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         switch central.state {
         case .poweredOn:
-            centralManager.scanForPeripherals(withServices: [serviceUUID], options: nil)
+            centralManager.scanForPeripherals(withServices: [BLEData.serviceUUID], options: nil)
         case .poweredOff:
             // Alert user to turn on Bluetooth
             print("BluetoothViewController: Bluetooth is powered off")
@@ -101,7 +101,7 @@ extension BluetoothViewController: CBCentralManagerDelegate {
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
-        peripheral.discoverServices([serviceUUID])
+        peripheral.discoverServices([BLEData.serviceUUID])
     }
 }
 
@@ -109,14 +109,14 @@ extension BluetoothViewController: CBPeripheralDelegate {
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
         guard let services = peripheral.services else { return }
         for service in services {
-            peripheral.discoverCharacteristics([characteristicUUID], for: service)
+            peripheral.discoverCharacteristics([BLEData.characteristicUUID], for: service)
         }
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
         guard let characteristics = service.characteristics else { return }
         for characteristic in characteristics {
-            if characteristic.uuid == characteristicUUID {
+            if characteristic.uuid == BLEData.characteristicUUID {
                 peripheral.readValue(for: characteristic)
             }
         }

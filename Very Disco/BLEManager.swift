@@ -7,22 +7,41 @@
 
 import Foundation
 import CoreBluetooth
-import BLEData
 
 // The Peripheral will advertise data (here it will be the song's name & related info)
 class MyPeripheralManager: NSObject {
     static let shared = MyPeripheralManager()
     private var peripheralManager = CBPeripheralManager()
+    private var nowPlayingCharacteristic: CBMutableCharacteristic?
 
     let serviceUUID = BLEData.serviceUUID
     let characteristicUUID = BLEData.characteristicUUID
     let advertisementDataLocalNameKey = BLEData.advertisementDataLocalNameKey
 
-    let nowPlayingCharacteristic: CBMutableCharacteristic
-    
     func start() {
         if (peripheralManager.isAdvertising) {
             peripheralManager = CBPeripheralManager(delegate: self, queue: nil, options: [CBPeripheralManagerOptionRestoreIdentifierKey: "con.jhache.vdisco.peripheral"])
+        }
+    }
+
+    private var nowPlaying: NowPlaying? {
+        didSet {
+            updateCharacteristicValue()
+        }
+    }
+
+    func setNowPlaying(_ nowPlaying: NowPlaying) {
+        self.nowPlaying = nowPlaying
+    }
+
+    private func updateCharacteristicValue() {
+        guard let nowPlaying = nowPlaying,
+            let characteristic = nowPlayingCharacteristic else { return }
+        let encoder = JSONEncoder()
+        if let data = try? encoder.encode(nowPlaying) {
+            characteristic.value = data
+            // Notify centrals if needed
+            peripheralManager.updateValue(data, for: characteristic, onSubscribedCentrals: nil)
         }
     }
 }
@@ -84,28 +103,6 @@ extension MyPeripheralManager: CBPeripheralManagerDelegate {
             if let value = request.value {
                 print("MyPeripheralManager: " + (String(data: value, encoding: .utf8) ?? "No data"))
             }
-        }
-    }
-
-    private var nowPlaying: NowPlaying? {
-        didSet {
-            updateCharacteristicValue()
-        }
-    }
-    private var nowPlayingCharacteristic: CBMutableCharacteristic?
-
-    func setNowPlaying(_ nowPlaying: NowPlaying) {
-        self.nowPlaying = nowPlaying
-    }
-
-    private func updateCharacteristicValue() {
-        guard let nowPlaying = nowPlaying,
-            let characteristic = nowPlayingCharacteristic else { return }
-        let encoder = JSONEncoder()
-        if let data = try? encoder.encode(nowPlaying) {
-            characteristic.value = data
-            // Notify centrals if needed
-            peripheralManager.updateValue(data, for: characteristic, onSubscribedCentrals: nil)
         }
     }
 
